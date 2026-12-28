@@ -11,6 +11,12 @@ Pada setiap PR ke `main`, **CI Gate** menjalankan ESLint, Vitest dan build dashb
 
 Pemeriksaan integrasi memakai PostgreSQL dan Redis di runner sementara. Setelah migrasi, satu pesanan uji dikirim melalui Nginx. Pengujian memeriksa status `pending`, `processing`, dan `confirmed` beserta metrik API. PR tidak menerbitkan image. Workflow CD memublikasikan image ke GHCR milik fork setelah push ke `main` atau tag versi, lalu menguji image tersebut di runner terpisah.
 
+### Bukti 1 — CI dan DevSecOps
+
+[PR #1](https://github.com/bliDedok/devops-group02-2026/pull/1) lulus [GitHub Actions pada commit `b085ed7`](https://github.com/bliDedok/devops-group02-2026/actions/runs/52337217071). Backend lulus 65 tes dengan cakupan pernyataan 92,30%. Frontend lulus 46 tes dengan cakupan 95,87%. Gitleaks tidak menemukan kebocoran. Pemindaian Trivy untuk kedua image lulus pada ambang High dan Critical. Audit npm masih melaporkan tiga temuan Moderate pada backend.
+
+[Lihat tangkapan layar pemeriksaan](docs/evidence/01-pipeline-green.png)
+
 ### Menjalankan aplikasi lokal dengan Docker Compose
 
 Gunakan Node.js 24 untuk tes dari terminal. Simpan konfigurasi lokal dalam `.env` dan `deployments/.env`. Buat dari masing-masing berkas contoh hanya saat pertama kali menyiapkan proyek. Gunakan kredensial PostgreSQL yang sama di kedua berkas. Port dashboard praktikum adalah 8081.
