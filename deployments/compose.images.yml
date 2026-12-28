@@ -1,0 +1,11 @@
+# Use the same version for the API, its worker, and the dashboard.
+services:
+  api:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/ope-backend:${IMAGE_TAG:?Set IMAGE_TAG}
+  worker:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/ope-backend:${IMAGE_TAG:?Set IMAGE_TAG}
+  frontend:
+    build: !reset null
+    image: ${IMAGE_PREFIX:?Set IMAGE_PREFIX}/ope-frontend:${IMAGE_TAG:?Set IMAGE_TAG}

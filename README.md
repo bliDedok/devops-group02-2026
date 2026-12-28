@@ -2,9 +2,28 @@
 
 [![Node.js](https://img.shields.io/badge/Node.js-v24_LTS-green.svg)](https://nodejs.org/)
 [![Architecture](https://img.shields.io/badge/Architecture-Multi--Tier_%26_Multi--Process-blue.svg)](#architecture)
-[![CI](https://github.com/tiers-undiknas/devops-group02-2026/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tiers-undiknas/devops-group02-2026/actions/workflows/ci.yml)
-[![Backend Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2FbliDedok%2Fc417a22bd35409b7bdfa52c5c622c80b%2Fraw%2Fcoverage.json)](https://gist.github.com/bliDedok/c417a22bd35409b7bdfa52c5c622c80b)
+[![CI](https://github.com/bliDedok/devops-group02-2026/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/bliDedok/devops-group02-2026/actions/workflows/ci.yml)
 [![Observability](https://img.shields.io/badge/Observability-Prometheus_%2B_Pino-orange.svg)](#observability--metrics)
+
+## Praktikum individu pertemuan 14
+
+Pada setiap PR ke `main`, **CI Gate** menjalankan ESLint, Vitest dan build dashboard. Kedua bagian aplikasi harus mencapai minimal 70% cakupan pernyataan. **DevSecOps Gate** memeriksa riwayat Git dengan Gitleaks, mengaudit ketiga lockfile npm, lalu memindai image backend dan frontend dengan Trivy. Temuan High atau Critical menggagalkan pemeriksaan.
+
+Pemeriksaan integrasi memakai PostgreSQL dan Redis di runner sementara. Setelah migrasi, satu pesanan uji dikirim melalui Nginx. Pengujian memeriksa status `pending`, `processing`, dan `confirmed` beserta metrik API. PR tidak menerbitkan image. Workflow CD memublikasikan image ke GHCR milik fork setelah push ke `main` atau tag versi, lalu menguji image tersebut di runner terpisah.
+
+### Menjalankan aplikasi lokal dengan Docker Compose
+
+Gunakan Node.js 24 untuk tes dari terminal. Simpan konfigurasi lokal dalam `.env` dan `deployments/.env`. Buat dari masing-masing berkas contoh hanya saat pertama kali menyiapkan proyek. Gunakan kredensial PostgreSQL yang sama di kedua berkas. Port dashboard praktikum adalah 8081.
+
+```bash
+docker compose -f deployments/docker-compose.yml up -d --build --wait --wait-timeout 180
+curl -fsS http://127.0.0.1:3000/healthz/live
+curl -fsS http://127.0.0.1:3000/healthz/ready
+```
+
+Buka [dashboard](http://127.0.0.1:8081). Untuk menambahkan dan memeriksa satu pesanan fiktif, jalankan `node scripts/check-order.mjs` sesudah versi aplikasi sesuai dengan `backend/package.json`. Skrip ini menyimpan satu pesanan di database lokal. Data PostgreSQL disimpan di volume `devops-individu-14_pgdata`. Pertahankan volume saat berganti versi.
+
+## Gambaran proyek awal
 
 **Order Processing Engine** adalah aplikasi acuan (_Seed Project_) berstandar _production-grade_ untuk praktikum mata kuliah DevOps (Semester 5). Aplikasi ini dirancang sebagai target nyata untuk rekayasa infrastruktur, kontainerisasi, automasi CI/CD, DevSecOps, Infrastructure as Code (IaC), dan Observabilitas modern.
 

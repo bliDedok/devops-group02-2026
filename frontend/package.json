@@ -1,6 +1,6 @@
 {
   "name": "order-processing-frontend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Frontend SPA Dashboard for Order Processing Engine",
   "type": "module",
   "scripts": {

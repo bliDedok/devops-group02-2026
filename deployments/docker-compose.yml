@@ -38,7 +38,7 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    command: ["npm", "start"]
+    command: ["node", "src/server.js"]
     env_file:
       - ../.env
     environment:
@@ -61,7 +61,7 @@ services:
     build:
       context: ../backend
       dockerfile: Dockerfile
-    command: ["npm", "run", "start:worker"]
+    command: ["node", "src/worker.js"]
     healthcheck:
       test: ["CMD-SHELL", "pgrep -f '[n]ode src/worker[.]js' > /dev/null"]
       interval: 10s

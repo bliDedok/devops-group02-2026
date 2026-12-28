@@ -1,6 +1,6 @@
 {
   "name": "order-processing-backend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Backend service for Order Processing Engine (API Server + BullMQ Worker)",
   "type": "module",
   "main": "src/server.js",
