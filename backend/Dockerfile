@@ -1,4 +1,4 @@
-FROM node:20-alpine AS builder
+FROM node:24-alpine3.24 AS builder
 WORKDIR /app
 RUN chown node:node /app
 USER node
@@ -27,7 +27,11 @@ RUN npm prune --omit=dev \
     node_modules/luxon/build/amd node_modules/luxon/build/global \
     node_modules/luxon/src
 
-FROM node:20-alpine AS runtime
+# The runtime only needs the Node executable and the production dependencies.
+FROM alpine:3.24 AS runtime
+RUN apk upgrade --no-cache && apk add --no-cache libstdc++ ca-certificates \
+    && addgroup -g 1000 node && adduser -D -u 1000 -G node node
+COPY --from=builder /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
@@ -48,4 +52,4 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 \
     req.on('error',()=>process.exit(1)); \
     req.setTimeout(3000,()=>{req.destroy();process.exit(1)});"
 
-CMD ["npm", "start"]
+CMD ["node", "src/server.js"]

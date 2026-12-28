@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
+import pkg from '../../package.json' with { type: 'json' };
 import createApp from '../../src/app.js';
 import database from '../../src/infra/database.js';
 import redis from '../../src/infra/redis.js';
@@ -18,6 +19,7 @@ describe('Health & Operational Probes API (Integration)', () => {
 
       expect(res.status).toBe(200);
       expect(res.body.status).toBe('UP');
+      expect(res.body.version).toBe(pkg.version);
       expect(res.body.uptimeSeconds).toBeTypeOf('number');
       expect(res.body.pid).toBeTypeOf('number');
       expect(res.body.memory).toHaveProperty('heapUsedMb');

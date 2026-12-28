@@ -1,6 +1,6 @@
 {
   "name": "order-processing-backend",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Backend service for Order Processing Engine (API Server + BullMQ Worker)",
   "type": "module",
   "main": "src/server.js",
@@ -32,10 +32,10 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
-    "@vitest/coverage-v8": "^3.0.7",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.15.0",
     "pino-pretty": "^13.0.0",
     "supertest": "^7.0.0",
-    "vitest": "^3.0.7"
+    "vitest": "^4.1.12"
   }
 }

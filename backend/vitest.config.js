@@ -9,6 +9,7 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json-summary', 'html'],
       reportsDirectory: './coverage',
+      thresholds: { statements: 70 },
       include: ['src/**/*.js'],
       exclude: ['src/server.js', 'src/worker.js', 'src/db/migrate.js']
     }

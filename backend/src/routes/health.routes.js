@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import pkg from '../../package.json' with { type: 'json' };
 import database from '../infra/database.js';
 import redis from '../infra/redis.js';
 
@@ -24,6 +25,7 @@ router.get('/live', (req, res) => {
 
   res.status(200).json({
     status: 'UP',
+    version: pkg.version,
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     pid: process.pid,

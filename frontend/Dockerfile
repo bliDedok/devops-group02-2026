@@ -1,5 +1,5 @@
 # 1. untuk build aplikasi frontend pakai Node
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 # copy package dulu supaya npm ci bisa di cache
@@ -12,7 +12,8 @@ RUN npm run build && find dist -name "*.map" -delete
 
 
 # 2. menjalankan hasil build pakai nginx
-FROM nginx:1.27-alpine
+FROM nginx:stable-alpine-slim
+RUN apk upgrade --no-cache
 
 # ganti config bawaan nginx dengan config sendiri
 RUN rm -f /etc/nginx/conf.d/default.conf
