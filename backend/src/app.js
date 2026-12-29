@@ -6,12 +6,33 @@ import config from './config/index.js';
 import { requestIdMiddleware, httpLogger } from './middleware/request-id.js';
 import metricsMiddleware from './middleware/metrics.middleware.js';
 import errorHandler from './middleware/error-handler.js';
-import { getMetrics, getContentType } from './telemetry/metrics.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import { getOrderQueue } from './infra/queue.js';
+import {
+  getMetrics,
+  getContentType,
+  queueActiveJobsGauge
+} from './telemetry/metrics.js';
 
 // Route imports
 import healthRoutes from './routes/health.routes.js';
 import diagnosticsRoutes from './routes/diagnostics.routes.js';
 import orderRoutes from './routes/order.routes.js';
+
+async function refreshQueueGauge() {
+  try {
+    const active = await Promise.race([
+      getOrderQueue().getActiveCount(),
+      delay(1000, null, { ref: false })
+    ]);
+
+    if (active === null) return queueActiveJobsGauge.remove();
+
+    queueActiveJobsGauge.set(active);
+  } catch {
+    queueActiveJobsGauge.remove();
+  }
+}
 
 export function createApp() {
   const app = express();
@@ -40,6 +61,7 @@ export function createApp() {
   app.get('/metrics', async (req, res, next) => {
     try {
       res.setHeader('Content-Type', getContentType());
+      await refreshQueueGauge();
       const metrics = await getMetrics();
       res.send(metrics);
     } catch (err) {

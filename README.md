@@ -17,6 +17,14 @@ Pemeriksaan integrasi memakai PostgreSQL dan Redis di runner sementara. Setelah 
 
 [Lihat tangkapan layar pemeriksaan](docs/evidence/01-pipeline-green.png)
 
+### Pemantauan dan notifikasi Discord
+
+Prometheus memantau API, cAdvisor, dan Node Exporter. Grafana menampilkan perubahan beban serta waktu respons HTTP. Alertmanager meneruskan pesan `FIRING` dan `RESOLVED` ke kanal Discord **#devops-alerts** melalui penerima `discord-praktikum`.
+
+Ikuti [panduan pemantauan](deployments/monitoring/README.md) untuk menyalakan layanan dan memasang webhook melalui masukan tersembunyi. Jika layanan sudah berjalan, gunakan `python3 scripts/monitoring.py check` untuk memeriksa target dan penerima aktif. URL webhook tetap berada di direktori lokal yang diabaikan Git.
+
+[Target Prometheus](docs/evidence/02-prometheus-up.png) · [Lonjakan beban](docs/evidence/03-grafana-spike.png) · [Empat metrik](docs/evidence/03b-grafana-metrics.png) · [Peringatan Discord](docs/evidence/04-alert-firing.png) · [Runbook operasional](RUNBOOK.md)
+
 ### Menjalankan aplikasi lokal dengan Docker Compose
 
 Gunakan Node.js 24 untuk tes dari terminal. Simpan konfigurasi lokal dalam `.env` dan `deployments/.env`. Buat dari masing-masing berkas contoh hanya saat pertama kali menyiapkan proyek. Gunakan kredensial PostgreSQL yang sama di kedua berkas. Port dashboard praktikum adalah 8081.
@@ -287,6 +295,7 @@ Setiap permintaan HTTP menyertakan header `x-request-id` (diteruskan dari klien 
 Tersedia metrik bawaan Node.js (V8 heap, GC, event loop lag, CPU) dan metrik bisnis kustom:
 
 - `ope_http_request_duration_seconds`: Histogram durasi HTTP request berdasarkan method, route, dan status_code.
+- `ope_http_request_duration_summary_seconds`: Summary waktu respons HTTP pada P50, P95, dan P99 untuk pengujian lokal dengan citra `1.1.0-metrics`.
 - `ope_orders_created_total`: Counter total order yang berhasil dibuat berdasarkan status.
 - `ope_order_processing_duration_seconds`: Histogram durasi pemrosesan order pada background worker.
 - `ope_queue_active_jobs`: Gauge jumlah pekerjaan aktif di antrean Redis.

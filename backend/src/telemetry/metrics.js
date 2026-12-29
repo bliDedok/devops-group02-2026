@@ -18,6 +18,15 @@ export const httpRequestDurationHistogram = new client.Histogram({
   registers: [register]
 });
 
+export const httpRequestDurationSummary = new client.Summary({
+  name: `${config.metrics.prefix}http_request_duration_summary_seconds`,
+  help: 'HTTP request duration quantiles in seconds',
+  percentiles: [0.5, 0.95, 0.99],
+  maxAgeSeconds: 60,
+  ageBuckets: 6,
+  registers: [register]
+});
+
 export const ordersCreatedCounter = new client.Counter({
   name: `${config.metrics.prefix}orders_created_total`,
   help: 'Total number of orders created',

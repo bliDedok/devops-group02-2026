@@ -1,0 +1,100 @@
+name: devops-individu-14-monitoring
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=24h
+      - --storage.tsdb.retention.size=500MB
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - timeseries:/prometheus
+    networks: [default, application]
+
+  cadvisor:
+    # monitoring.py verifies the official static Linux binary before building.
+    # Keep the Discord webhook and Grafana credentials outside the build context.
+    build:
+      context: ./.local/cadvisor
+      dockerfile_inline: |
+        FROM scratch
+        COPY --chmod=0555 cadvisor /usr/bin/cadvisor
+        EXPOSE 8080
+        ENTRYPOINT ["/usr/bin/cadvisor"]
+    # Read Linux cgroups in Docker Desktop without the Docker API socket.
+    cgroup: host
+    command:
+      - --housekeeping_interval=5s
+      - --docker_only=false
+      - --store_container_labels=false
+      - --enable_metrics=cpu,memory
+    security_opt: [no-new-privileges:true]
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    # /proc exposes the Linux VM used by Docker Desktop, not macOS.
+    command:
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.loadavg
+      - --collector.time
+    read_only: true
+    security_opt: [no-new-privileges:true]
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager-local/alertmanager.yml
+      - --storage.path=/alertmanager
+      - --cluster.listen-address=
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - type: bind
+        source: ./.local/alertmanager/alertmanager.yml
+        target: /etc/alertmanager-local/alertmanager.yml
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ./.local/alertmanager/discord-webhook
+        target: /etc/alertmanager-local/discord-webhook
+        read_only: true
+        bind: {create_host_path: false}
+      - notifications:/alertmanager
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-password
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /dashboards/flash-sale.json
+    volumes:
+      - ./grafana/datasources.yml:/etc/grafana/provisioning/datasources/ope.yml:ro
+      - ./grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/ope.yml:ro
+      - ./grafana/flash-sale.json:/dashboards/flash-sale.json:ro
+      - ./.local/grafana-password:/run/secrets/grafana-password:ro
+      - dashboards:/var/lib/grafana
+
+networks:
+  application:
+    external: true
+    name: devops-individu-14_app-net
+
+volumes:
+  timeseries:
+  notifications:
+  dashboards:
