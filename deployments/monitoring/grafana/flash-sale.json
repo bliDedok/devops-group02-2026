@@ -1,0 +1,734 @@
+{
+  "id": null,
+  "uid": "ope-flash-sale",
+  "title": "Flash Sale  ·  Order Processing Engine",
+  "description": "Praktikum DevOps 14 · API, CPU, heap, dan lalu lintas HTTP",
+  "tags": [
+    "DevOps",
+    "Praktikum 14"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "timezone": "Asia/Makassar",
+  "refresh": "5s",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Summary · Waktu respons HTTP (P50, P95, P99)",
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * ope_http_request_duration_summary_seconds{job=\"order-api\",quantile=\"0.5\"}",
+          "legendFormat": "P50",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "1000 * ope_http_request_duration_summary_seconds{job=\"order-api\",quantile=\"0.95\"}",
+          "legendFormat": "P95",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "1000 * ope_http_request_duration_summary_seconds{job=\"order-api\",quantile=\"0.99\"}",
+          "legendFormat": "P99",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "decimals": 2,
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "lineWidth": 2,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "placement": "bottom",
+          "displayMode": "table",
+          "calcs": ["lastNotNull"]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+
+    {
+      "id": 10,
+      "type": "heatmap",
+      "title": "Histogram · Durasi respons HTTP",
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (le) (rate(ope_http_request_duration_seconds_bucket{job=\"order-api\"}[20s]))",
+          "format": "heatmap",
+          "legendFormat": "{{le}}",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "calculate": false,
+        "yAxis": {
+          "unit": "s"
+        },
+        "legend": {
+          "show": true
+        },
+        "cellGap": 1,
+        "filterValues": {
+          "le": 0
+        }
+      }
+    },
+
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Counter · Pesanan sejak API dimulai",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(ope_orders_created_total{job=\"order-api\"}) or vector(0)) and (max(up{job=\"order-api\"}) == 1)",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#53D9A4"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "textMode": "value",
+        "graphMode": "none",
+        "colorMode": "value"
+      }
+    },
+
+    {
+      "id": 8,
+      "type": "gauge",
+      "title": "Gauge · Pekerjaan Aktif BullMQ",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ope_queue_active_jobs{job=\"order-api\"}",
+          "legendFormat": "Aktif",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 5,
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Target UP",
+      "description": "Order API, cAdvisor, dan Node Exporter.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "suffix: / 3",
+          "min": 0,
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 3
+              }
+            ]
+          },
+          "max": 3
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(up{job=~\"order-api|cadvisor|node-exporter\"})",
+          "legendFormat": "UP",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Puncak CPU",
+      "description": "Nilai tertinggi dalam rentang waktu yang dipilih.",
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5CC8F5"
+          },
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "max"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * rate(ope_process_cpu_seconds_total{job=\"order-api\"}[20s])",
+          "legendFormat": "CPU",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Puncak heap",
+      "description": "Heap terpakai tertinggi selama pengamatan.",
+      "gridPos": {
+        "x": 11,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#BA9BFF"
+          },
+          "unit": "suffix: MiB",
+          "min": 0,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "max"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ope_nodejs_heap_size_used_bytes{job=\"order-api\"} / 1024 / 1024",
+          "legendFormat": "Heap",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Puncak RPS",
+      "description": "Laju permintaan HTTP tertinggi, dihitung dalam jendela 20 detik.",
+      "gridPos": {
+        "x": 17,
+        "y": 0,
+        "w": 7,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#53D9A4"
+          },
+          "unit": "reqps",
+          "min": 0,
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "max"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "horizontal",
+        "wideLayout": true
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ope_http_request_duration_seconds_count{job=\"order-api\"}[20s]))",
+          "legendFormat": "RPS",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "CPU API  ·  % dari satu inti",
+      "description": "Garis merah menunjukkan ambang 80% selama 10 detik.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5CC8F5"
+          },
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            },
+            "axisSoftMax": 100
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * rate(ope_process_cpu_seconds_total{job=\"order-api\"}[20s])",
+          "legendFormat": "CPU",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Memory heap  ·  Node.js",
+      "description": "Penggunaan heap V8 pada proses API. Ambang peringatan 850 MiB.",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#BA9BFF"
+          },
+          "unit": "suffix: MiB",
+          "min": 0,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ope_nodejs_heap_size_used_bytes{job=\"order-api\"} / 1024 / 1024",
+          "legendFormat": "Heap",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "RPS  ·  Permintaan HTTP per detik",
+      "description": "Total mencakup pemeriksaan kesehatan, tanpa /metrics. POST mencakup diagnostik dan pembuatan pesanan.",
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ope-prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#53D9A4"
+          },
+          "unit": "reqps",
+          "min": 0,
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "lineInterpolation": "linear",
+            "fillOpacity": 15,
+            "showPoints": "never",
+            "gradientMode": "opacity",
+            "spanNulls": false,
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "POST"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FAAF61"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "5s",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(ope_http_request_duration_seconds_count{job=\"order-api\"}[20s]))",
+          "legendFormat": "Total HTTP",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(ope_http_request_duration_seconds_count{job=\"order-api\",method=\"POST\"}[20s]))",
+          "legendFormat": "POST",
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ope-prom"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+groups:
+  - name: order-processing-engine
+    rules:
+      - alert: HighCpuUtilization
+        expr: 100 * rate(ope_process_cpu_seconds_total{job="order-api"}[20s]) > 80
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'CPU proses API di atas 80% dari satu inti.'
+          description: 'Cek grafik RPS dan durasi permintaan diagnostik.'
+      - alert: HighMemoryHeap
+        expr: ope_nodejs_heap_size_used_bytes{job="order-api"} > 850 * 1024 * 1024
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Heap Node.js melebihi 850 MiB.'
+          description: 'Periksa pertumbuhan heap dan aktivitas garbage collector.'
+      - alert: ApiServiceDown
+        expr: up{job="order-api"} == 0 or absent(up{job="order-api"})
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Prometheus gagal membaca metrik API selama 30 detik.'
+          description: 'Periksa readiness, status container dan log API.'

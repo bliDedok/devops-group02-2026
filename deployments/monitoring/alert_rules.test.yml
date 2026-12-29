@@ -1,0 +1,58 @@
+rule_files: [alert_rules.yml]
+evaluation_interval: 5s
+tests:
+  - name: CPU, heap and API are healthy
+    interval: 5s
+    input_series:
+      - series: 'up{job="order-api",instance="api:3000"}'
+        values: '1+0x15'
+      - series: 'ope_process_cpu_seconds_total{job="order-api",instance="api:3000"}'
+        values: '0+1x15'
+      - series: 'ope_nodejs_heap_size_used_bytes{job="order-api",instance="api:3000"}'
+        values: '891289600+0x15'
+    alert_rule_test:
+      - {eval_time: 60s, alertname: HighCpuUtilization, exp_alerts: []}
+      - {eval_time: 60s, alertname: HighMemoryHeap, exp_alerts: []}
+      - {eval_time: 60s, alertname: ApiServiceDown, exp_alerts: []}
+  - name: Sustained load and recovery
+    interval: 5s
+    input_series:
+      - series: 'up{job="order-api",instance="api:3000"}'
+        values: '1+0x15'
+      - series: 'ope_process_cpu_seconds_total{job="order-api",instance="api:3000"}'
+        values: '0+4.7x7 33+0x8'
+      - series: 'ope_nodejs_heap_size_used_bytes{job="order-api",instance="api:3000"}'
+        values: '900000000+0x7 32000000+0x8'
+    alert_rule_test:
+      - {eval_time: 10s, alertname: HighCpuUtilization, exp_alerts: []}
+      - alertname: HighCpuUtilization
+        eval_time: 30s
+        exp_alerts:
+          - exp_labels: {job: order-api, instance: 'api:3000', severity: warning}
+            exp_annotations:
+              summary: 'CPU proses API di atas 80% dari satu inti.'
+              description: 'Cek grafik RPS dan durasi permintaan diagnostik.'
+      - alertname: HighMemoryHeap
+        eval_time: 30s
+        exp_alerts:
+          - exp_labels: {job: order-api, instance: 'api:3000', severity: warning}
+            exp_annotations:
+              summary: 'Heap Node.js melebihi 850 MiB.'
+              description: 'Periksa pertumbuhan heap dan aktivitas garbage collector.'
+      - {eval_time: 60s, alertname: HighCpuUtilization, exp_alerts: []}
+      - {eval_time: 60s, alertname: HighMemoryHeap, exp_alerts: []}
+  - name: Failed scrape must persist for 30 seconds
+    interval: 5s
+    input_series:
+      - series: 'up{job="order-api",instance="api:3000"}'
+        values: '0+0x8 1+0x4'
+    alert_rule_test:
+      - {eval_time: 25s, alertname: ApiServiceDown, exp_alerts: []}
+      - alertname: ApiServiceDown
+        eval_time: 30s
+        exp_alerts:
+          - exp_labels: {job: order-api, instance: 'api:3000', severity: critical}
+            exp_annotations:
+              summary: 'Prometheus gagal membaca metrik API selama 30 detik.'
+              description: 'Periksa readiness, status container dan log API.'
+      - {eval_time: 50s, alertname: ApiServiceDown, exp_alerts: []}

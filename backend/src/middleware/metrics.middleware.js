@@ -1,4 +1,7 @@
-import { httpRequestDurationHistogram } from '../telemetry/metrics.js';
+import {
+  httpRequestDurationHistogram,
+  httpRequestDurationSummary
+} from '../telemetry/metrics.js';
 
 /**
  * Middleware measuring HTTP request duration and recording to Prometheus Histogram
@@ -19,6 +22,8 @@ export function metricsMiddleware(req, res, next) {
     const route = req.route?.path || req.baseUrl + (req.route ? req.route.path : '') || req.path;
     const method = req.method;
     const statusCode = String(res.statusCode);
+
+    httpRequestDurationSummary.observe(durationInSeconds);
 
     httpRequestDurationHistogram.observe(
       {

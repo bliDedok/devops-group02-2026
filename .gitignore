@@ -75,3 +75,8 @@ application_default_credentials.json
 # Required Terraform files
 !terraform.tfvars.example
 !.terraform.lock.hcl
+
+# Praktikum 14 — data lokal, kredensial dan pengukuran
+/.last_good_release
+/deployments/monitoring/.local/
+__pycache__/
